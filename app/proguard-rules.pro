@@ -1,0 +1,2 @@
+-keepattributes *Annotation*,Signature,InnerClasses
+-keep class com.google.zxing.** { *; }

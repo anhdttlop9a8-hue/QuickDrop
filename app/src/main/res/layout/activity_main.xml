@@ -1,0 +1,300 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.tuananh.quickdrop.ui.LiveBackdropFrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/backdropHost"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg_deep">
+
+    <!-- Apple iOS 26 Daylight Liquid Wallpaper -->
+    <com.tuananh.quickdrop.ui.LiquidBackdropView
+        android:id="@+id/liquidBackdrop"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <!-- Main Content Column -->
+    <LinearLayout
+        android:id="@+id/rootContent"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:paddingTop="44dp">
+
+        <!-- Minimalist Apple Large Title Header -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="20dp"
+            android:paddingBottom="12dp">
+
+            <TextView
+                android:id="@+id/tvScreenTitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:letterSpacing="-0.025"
+                android:text="QuickDrop"
+                android:textColor="@color/text_primary"
+                android:textSize="30sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvServerBadge"
+                android:layout_width="wrap_content"
+                android:layout_height="32dp"
+                android:background="@drawable/pill_status_off"
+                android:gravity="center"
+                android:paddingHorizontal="12dp"
+                android:text="● Đã tắt"
+                android:textColor="@color/text_secondary"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- TAB 1: LAN DROP (QR + SERVER + OUTGOING FILES) -->
+        <ScrollView
+            android:id="@+id/tabDrop"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:overScrollMode="never"
+            android:paddingHorizontal="18dp"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingBottom="116dp">
+
+                <!-- Hero Prismatic Liquid Glass Server + QR Card -->
+                <com.tuananh.quickdrop.ui.LiquidGlassLayout
+                    android:id="@+id/cardServerHero"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical"
+                    android:padding="20dp">
+
+                    <ImageView
+                        android:id="@+id/ivQrCode"
+                        android:layout_width="176dp"
+                        android:layout_height="176dp"
+                        android:background="#FFFFFF"
+                        android:contentDescription="Mã QR kết nối LAN"
+                        android:padding="8dp" />
+
+                    <TextView
+                        android:id="@+id/tvServerUrl"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:text="http://192.168.x.x:8080"
+                        android:textColor="@color/ios_blue"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvServerPin"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="Mã PIN phiên: 0000 (chạm để đổi)"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="12.5sp" />
+
+                    <TextView
+                        android:id="@+id/tvLiveStatus"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:gravity="center"
+                        android:text="Quét QR bằng iPhone hoặc mở link trên PC cùng Wi-Fi"
+                        android:textColor="@color/text_muted"
+                        android:textSize="11.5sp" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/btnToggleServer"
+                            android:layout_width="0dp"
+                            android:layout_height="44dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/pill_primary"
+                            android:gravity="center"
+                            android:text="Bật Server LAN"
+                            android:textColor="#FFFFFF"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/btnPickFiles"
+                            android:layout_width="0dp"
+                            android:layout_height="44dp"
+                            android:layout_marginStart="10dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/pill_ghost"
+                            android:gravity="center"
+                            android:text="+ Chọn tệp gửi"
+                            android:textColor="@color/ios_blue"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+                </com.tuananh.quickdrop.ui.LiquidGlassLayout>
+
+                <TextView
+                    android:id="@+id/tvSharedHeader"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:layout_marginTop="18dp"
+                    android:layout_marginBottom="8dp"
+                    android:text="TỆP ĐANG CHIA SẺ SANG PC / IPHONE (0)"
+                    android:textColor="@color/text_muted"
+                    android:textSize="11.5sp"
+                    android:textStyle="bold" />
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rvSharedFiles"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:nestedScrollingEnabled="false" />
+            </LinearLayout>
+        </ScrollView>
+
+        <!-- TAB 2: LIVE 2-WAY CLIPBOARD SYNC -->
+        <LinearLayout
+            android:id="@+id/tabClipboard"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:paddingHorizontal="18dp"
+            android:visibility="gone">
+
+            <com.tuananh.quickdrop.ui.LiquidGlassLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:clickable="true"
+                android:focusable="true"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <EditText
+                    android:id="@+id/etClipComposer"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@android:color/transparent"
+                    android:gravity="top|start"
+                    android:hint="Nhập hoặc dán link, mã OTP, đoạn code để gửi ngay sang PC / iPhone..."
+                    android:minLines="3"
+                    android:textColor="@color/text_primary"
+                    android:textColorHint="@color/text_muted"
+                    android:textSize="14sp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/btnSendClipText"
+                        android:layout_width="0dp"
+                        android:layout_height="42dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/pill_primary"
+                        android:gravity="center"
+                        android:text="Gửi sang PC/iPhone"
+                        android:textColor="#FFFFFF"
+                        android:textSize="13.5sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/btnPasteFromPhone"
+                        android:layout_width="wrap_content"
+                        android:layout_height="42dp"
+                        android:layout_marginStart="8dp"
+                        android:background="@drawable/pill_ghost"
+                        android:gravity="center"
+                        android:paddingHorizontal="14dp"
+                        android:text="Dán bộ nhớ tạm"
+                        android:textColor="@color/ios_blue"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+            </com.tuananh.quickdrop.ui.LiquidGlassLayout>
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvClipboard"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_marginTop="12dp"
+                android:layout_weight="1"
+                android:clipToPadding="false"
+                android:paddingBottom="116dp" />
+        </LinearLayout>
+
+        <!-- TAB 3: HISTORY & ABOUT -->
+        <LinearLayout
+            android:id="@+id/tabHistory"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:paddingHorizontal="18dp"
+            android:visibility="gone">
+
+            <com.tuananh.quickdrop.ui.LiquidGlassLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:clickable="true"
+                android:focusable="true"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="QuickDrop v1.0 • © 2026 Tuấn Anh"
+                    android:textColor="@color/text_primary"
+                    android:textSize="14.5sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:text="Ảnh lưu tại Pictures/QuickDrop • Tệp khác lưu tại Downloads/QuickDrop.\nSĐT/Zalo: 0355824060 • Email: anhdtt.lop9a8@gmail.com"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="12sp" />
+            </com.tuananh.quickdrop.ui.LiquidGlassLayout>
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvHistory"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_marginTop="12dp"
+                android:layout_weight="1"
+                android:clipToPadding="false"
+                android:paddingBottom="116dp" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Floating iOS 26 Prismatic Liquid Glass Capsule Tab Bar -->
+    <com.tuananh.quickdrop.ui.LiquidTabBar
+        android:id="@+id/liquidTabBar"
+        android:layout_width="match_parent"
+        android:layout_height="68dp"
+        android:layout_gravity="bottom"
+        android:layout_marginHorizontal="18dp"
+        android:layout_marginBottom="20dp"
+        android:elevation="10dp" />
+</com.tuananh.quickdrop.ui.LiveBackdropFrameLayout>

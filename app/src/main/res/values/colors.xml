@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg_deep">#E6EEF8</color>
+    <color name="ios_blue">#007AFF</color>
+    <color name="accent_emerald">#34C759</color>
+    <color name="accent_rose">#FF3B30</color>
+    <color name="accent_amber">#FF9500</color>
+    <color name="text_primary">#0F172A</color>
+    <color name="text_secondary">#475569</color>
+    <color name="text_muted">#7B879B</color>
+</resources>

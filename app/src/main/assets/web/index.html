@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>QuickDrop • Truyền File & Clipboard LAN</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 28px 16px 60px; min-height: 100vh;
+    background: linear-gradient(145deg, #C6DDFC 0%, #E6EFFC 45%, #D2E6FB 100%);
+    color: #0F172A;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; }
+  .hero { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+  .brand { font-size: 26px; font-weight: 800; letter-spacing: -0.5px; }
+  .badge { background: rgba(255,255,255,0.75); border: 1px solid #fff; border-radius: 99px; padding: 6px 14px; font-size: 12px; font-weight: 700; color: #007AFF; backdrop-filter: blur(18px); }
+  .glass {
+    background: rgba(255,255,255,0.68);
+    backdrop-filter: blur(22px) saturate(160%);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+    border: 1.5px solid rgba(255,255,255,0.92);
+    border-radius: 26px; padding: 20px; margin-bottom: 16px;
+    box-shadow: 0 10px 34px rgba(15,23,42,0.08);
+    transition: transform 0.2s cubic-bezier(0.22,1,0.36,1), box-shadow 0.25s ease;
+  }
+  .glass:hover { box-shadow: 0 12px 38px rgba(0,122,255,0.14); }
+  h2 { margin: 0 0 12px; font-size: 16px; }
+  .dropzone {
+    border: 2px dashed rgba(0,122,255,0.38); border-radius: 20px;
+    padding: 32px 16px; text-align: center; cursor: pointer;
+    background: rgba(255,255,255,0.45); transition: all 0.2s ease;
+  }
+  .dropzone.over { border-color: #007AFF; background: rgba(0,122,255,0.09); transform: scale(0.99); }
+  .btn {
+    background: #007AFF; color: #fff; border: none; border-radius: 99px;
+    padding: 11px 22px; font-weight: 700; font-size: 14px; cursor: pointer;
+    transition: transform 0.15s ease, filter 0.2s ease;
+  }
+  .btn:active { transform: scale(0.95); }
+  .btn-ghost { background: rgba(255,255,255,0.85); color: #007AFF; border: 1px solid rgba(0,122,255,0.2); }
+  .row { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid rgba(15,23,42,0.08); gap: 12px; }
+  .row:last-child { border-bottom: none; }
+  .fname { font-weight: 600; font-size: 14px; word-break: break-all; }
+  .meta { font-size: 12px; color: #64748B; }
+  textarea, input {
+    width: 100%; border-radius: 16px; border: 1px solid rgba(15,23,42,0.12);
+    background: rgba(255,255,255,0.85); padding: 12px 14px; font-size: 14px; font-family: inherit; outline: none;
+  }
+  .progress { height: 8px; border-radius: 99px; background: rgba(15,23,42,0.08); overflow: hidden; margin-top: 12px; display: none; }
+  .bar { height: 100%; width: 0%; background: linear-gradient(90deg, #007AFF, #34C759, #AF52DE); transition: width 0.12s linear; }
+  #pinGate { display: none; text-align: center; }
+  .clip-item { background: rgba(255,255,255,0.75); border-radius: 14px; padding: 10px 12px; margin-top: 8px; cursor: pointer; font-size: 13.5px; white-space: pre-wrap; word-break: break-word; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="brand">QuickDrop</div>
+    <div class="badge" id="devBadge">Đang kết nối LAN...</div>
+  </div>
+
+  <div class="glass" id="pinGate">
+    <h2>Nhập mã PIN 4 số trên điện thoại</h2>
+    <input id="pinInput" maxlength="4" placeholder="VD: 4829" style="max-width:180px;text-align:center;font-size:20px;font-weight:700;letter-spacing:6px"/>
+    <div style="margin-top:12px"><button class="btn" onclick="submitPin()">Kết nối</button></div>
+  </div>
+
+  <div id="mainApp">
+    <div class="glass">
+      <h2>📤 Gửi tệp từ máy này → Điện thoại (Không nén, mọi dung lượng)</h2>
+      <div class="dropzone" id="dropzone" onclick="document.getElementById('fileIn').click()">
+        <div style="font-size:15px;font-weight:700">Kéo &amp; thả tệp vào đây hoặc bấm để chọn</div>
+        <div class="meta" style="margin-top:6px">Ảnh gốc, Video 4K, PDF, APK, ZIP... tốc độ LAN trực tiếp</div>
+      </div>
+      <input type="file" id="fileIn" multiple style="display:none"/>
+      <div class="progress" id="progWrap"><div class="bar" id="progBar"></div></div>
+      <div class="meta" id="uploadStatus" style="margin-top:8px"></div>
+    </div>
+
+    <div class="glass">
+      <h2>📥 Tệp đang chia sẻ từ Điện thoại</h2>
+      <div id="filesList" class="meta">Chưa có tệp nào được chọn trên điện thoại.</div>
+    </div>
+
+    <div class="glass">
+      <h2>📋 Đồng bộ Clipboard 2 chiều</h2>
+      <textarea id="clipInput" rows="2" placeholder="Dán link, đoạn code hoặc văn bản để gửi thẳng vào Clipboard điện thoại..."></textarea>
+      <div style="margin-top:10px;display:flex;gap:8px">
+        <button class="btn" onclick="sendClip()">Gửi sang Điện thoại</button>
+        <button class="btn btn-ghost" onclick="refreshState()">Làm mới</button>
+      </div>
+      <div id="clipList" style="margin-top:10px"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+let pin = new URLSearchParams(location.search).get('pin') || localStorage.getItem('qd_pin') || '';
+
+async function apiFetch(url, opts = {}) {
+  opts.headers = Object.assign({}, opts.headers || {}, { 'X-Pin': pin });
+  return fetch(url, opts);
+}
+
+function submitPin() {
+  pin = document.getElementById('pinInput').value.trim();
+  localStorage.setItem('qd_pin', pin);
+  refreshState();
+}
+
+async function refreshState() {
+  try {
+    const res = await apiFetch('/api/state');
+    if (res.status === 401) {
+      document.getElementById('pinGate').style.display = 'block';
+      document.getElementById('mainApp').style.display = 'none';
+      return;
+    }
+    const data = await res.json();
+    document.getElementById('pinGate').style.display = 'none';
+    document.getElementById('mainApp').style.display = 'block';
+    document.getElementById('devBadge').textContent = data.device || 'Android LAN';
+
+    const fl = document.getElementById('filesList');
+    if (!data.files || data.files.length === 0) {
+      fl.innerHTML = '<div class="meta">Chưa có tệp nào. Hãy bấm "+ Chọn tệp" trên điện thoại.</div>';
+    } else {
+      fl.innerHTML = data.files.map(f => `
+        <div class="row">
+          <div><div class="fname">${esc(f.name)}</div><div class="meta">${esc(f.sizeText)}</div></div>
+          <a class="btn" style="text-decoration:none;padding:8px 16px;font-size:13px" href="/api/download?id=${encodeURIComponent(f.id)}&pin=${encodeURIComponent(pin)}">Tải về</a>
+        </div>`).join('');
+    }
+
+    const cl = document.getElementById('clipList');
+    cl.innerHTML = (data.clipboard || []).map(c =>
+      `<div class="clip-item" onclick="copyText(this)" title="Bấm để sao chép"><b>${c.fromRemote ? '💻 PC' : '📱 Điện thoại'}:</b> ${esc(c.text)}</div>`
+    ).join('');
+  } catch (e) {
+    document.getElementById('devBadge').textContent = 'Mất kết nối';
+  }
+}
+
+function copyText(el) {
+  const txt = el.textContent.replace(/^.*?: /, '');
+  navigator.clipboard?.writeText(txt);
+  document.getElementById('uploadStatus').textContent = 'Đã sao chép vào Clipboard!';
+}
+
+async function sendClip() {
+  const ta = document.getElementById('clipInput');
+  const text = ta.value.trim();
+  if (!text) return;
+  await apiFetch('/api/clipboard', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text })
+  });
+  ta.value = '';
+  refreshState();
+}
+
+function uploadFiles(fileList) {
+  const files = Array.from(fileList);
+  if (!files.length) return;
+  let idx = 0;
+  const progWrap = document.getElementById('progWrap');
+  const progBar = document.getElementById('progBar');
+  const status = document.getElementById('uploadStatus');
+  progWrap.style.display = 'block';
+
+  function next() {
+    if (idx >= files.length) {
+      progBar.style.width = '100%';
+      status.textContent = `Đã gửi xong ${files.length} tệp vào Điện thoại!`;
+      setTimeout(() => { progWrap.style.display = 'none'; }, 1800);
+      refreshState();
+      return;
+    }
+    const f = files[idx++];
+    const t0 = performance.now();
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', '/api/upload');
+    xhr.setRequestHeader('X-Pin', pin);
+    xhr.setRequestHeader('X-File-Name', encodeURIComponent(f.name));
+    xhr.setRequestHeader('X-File-Mime', f.type || 'application/octet-stream');
+    xhr.upload.onprogress = ev => {
+      if (ev.lengthComputable) {
+        const pct = Math.round((ev.loaded / ev.total) * 100);
+        const sec = Math.max(0.05, (performance.now() - t0) / 1000);
+        const mbps = ((ev.loaded / (1024 * 1024)) / sec).toFixed(1);
+        progBar.style.width = pct + '%';
+        status.textContent = `Đang gửi ${f.name} (${pct}% • ${mbps} MB/s)...`;
+      }
+    };
+    xhr.onload = () => next();
+    xhr.onerror = () => { status.textContent = 'Lỗi gửi ' + f.name; next(); };
+    xhr.send(f);
+  }
+  next();
+}
+
+const dz = document.getElementById('dropzone');
+dz.ondragover = e => { e.preventDefault(); dz.classList.add('over'); };
+dz.ondragleave = () => dz.classList.remove('over');
+dz.ondrop = e => { e.preventDefault(); dz.classList.remove('over'); uploadFiles(e.dataTransfer.files); };
+document.getElementById('fileIn').onchange = e => { uploadFiles(e.target.files); e.target.value = ''; };
+
+function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+refreshState();
+setInterval(refreshState, 3000);
+</script>
+</body>
+</html>
