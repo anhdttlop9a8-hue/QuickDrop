@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/anhdttlop9a8-hue/QuickDrop/releases/latest/download/QuickDrop-v1.0.0.apk">
+  <a href="https://github.com/anhdttlop9a8-hue/QuickDrop/releases/latest/download/app-debug.apk">
     <b>⬇️ Tải QuickDrop v1.0.0 (.APK)</b>
   </a>
 </p>
